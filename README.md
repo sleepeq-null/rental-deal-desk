@@ -1,6 +1,6 @@
 # Rental Deal Desk
 
-A single-page underwriting tool for single-family and multifamily real estate, with three calculators (**Buy a rental**, **Airbnb / short-term** and **Ground-up build**) and a **Live comps & crime** lookup. Enter a deal and get an operator's read on it instantly.
+A single-page underwriting tool for single-family and multifamily real estate, with three deal calculators (**Buy a rental**, **Airbnb / short-term** and **Ground-up build**), a **Live comps & crime** lookup, and a **DTI / qualify** check. Enter a deal and get an operator's read on it instantly.
 
 **Live tool:** https://sleepeq-null.github.io/rental-deal-desk/
 
@@ -45,6 +45,16 @@ One click sends a comp result into the other calculators (rent, purchase price, 
 ## Updating the area market data
 
 The area market data lives in `data/zip-market.json`. It is built by `scripts/build-market-data.mjs` from Zillow's ZORI and ZHVI files. A GitHub Action (`.github/workflows/refresh-market-data.yml`) rebuilds it on the 20th of every month, after Zillow's mid-month release, and commits it only if the numbers changed. You can also run it any time from the repo's Actions tab.
+
+## DTI / qualify
+
+Open it at https://sleepeq-null.github.io/rental-deal-desk/#dti
+
+- Front-end and back-end debt-to-income, before and after the purchase, counted the way lenders do: 75% of rent, net of the property's payment
+- Investment purchase or a home you'll live in (including 2–4 unit house hacks, where the other units' rent counts)
+- Conventional, FHA, VA and DSCR loans side by side, with the max price you qualify for under each
+- Specific ways to qualify: which debt to pay off, how much more income or rent it takes, and when a DSCR loan gets around DTI
+- One click pulls the price, loan terms, taxes, insurance and rent from the Buy a rental tab
 
 ## Ground-up build
 

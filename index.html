@@ -1736,21 +1736,54 @@ async function pullSTR(){
   catch(e){state.str={error:e.message==='blocked'?'AirROI didn’t allow the request from a browser. Check the key, or look up comps on airroi.com.':e.message};}
   renderAll();
 }
+/* FBI Crime Data API: flaky upstream (intermittent 503s), so retry and cache */
+const FBI_TTL=30*864e5;
+function fbiCacheGet(k){try{const v=JSON.parse(localStorage.getItem('deal-desk:fbi:'+k)); if(v&&Date.now()-v.t<FBI_TTL) return v.d;}catch(e){} return null;}
+function fbiCacheSet(k,d){try{localStorage.setItem('deal-desk:fbi:'+k,JSON.stringify({t:Date.now(),d}));}catch(e){}}
+async function fbiGet(path,key){
+  const url='https://api.usa.gov/crime/fbi/cde'+path+(path.includes('?')?'&':'?')+'API_KEY='+encodeURIComponent(key);
+  const waits=[0,1200,2500,5000];
+  let last;
+  for(const w of waits){
+    if(w) await new Promise(r=>setTimeout(r,w));
+    try{return await getJSON(url);}
+    catch(e){
+      last=e;
+      if(e.message==='blocked') throw e;
+      if(![500,502,503,504].includes(e.status)) break;
+    }
+  }
+  if(last&&[500,502,503,504].includes(last.status)) throw new Error('The FBI\u2019s crime data service isn\u2019t responding right now (their server timed out). This happens often; try again in a minute.');
+  if(last&&last.status===429) throw new Error(keys.datagov?'Your api.data.gov key hit its hourly limit. Try again later.':'The shared demo key hit its hourly limit. Add your free api.data.gov key in Data keys to remove it.');
+  throw last;
+}
+async function fbiAgencies(st,key){
+  const ck='agencies:'+st, hit=fbiCacheGet(ck); if(hit) return hit;
+  const list=await fbiGet('/agency/byStateAbbr/'+st,key);
+  const compact=[].concat(...Object.values(list)).filter(a=>a.latitude!=null&&a.longitude!=null)
+    .map(a=>[a.ori,a.agency_name,a.agency_type_name,a.latitude,a.longitude]);
+  fbiCacheSet(ck,compact);
+  return compact;
+}
+async function fbiSummary(ori,offense,yr,key){
+  const ck=`sum:${ori}:${offense}:${yr}`, hit=fbiCacheGet(ck); if(hit) return hit;
+  const d=await fbiGet(`/summarized/agency/${ori}/${offense}?from=01-${yr-1}&to=12-${yr}`,key);
+  fbiCacheSet(ck,{offenses:d.offenses,populations:d.populations});
+  return d;
+}
 async function pullCrime(){
   if(!state.geo||!state.geo.state){state.crime={error:'Needs a matched address with a state.'};renderAll();return;}
   state.crime={loading:true}; renderAll();
   const key=keys.datagov||'DEMO_KEY', B='https://api.usa.gov/crime/fbi/cde';
   try{
-    const list=await getJSON(`${B}/agency/byStateAbbr/${state.geo.state}?API_KEY=${encodeURIComponent(key)}`);
-    const all=[].concat(...Object.values(list)).filter(a=>a.latitude!=null&&a.longitude!=null);
+    const all=(await fbiAgencies(state.geo.state,key)).map(([ori,agency_name,agency_type_name,latitude,longitude])=>({ori,agency_name,agency_type_name,latitude,longitude}));
     all.forEach(a=>a.d=miles(state.geo.lat,state.geo.lng,a.latitude,a.longitude));
     const city=all.filter(a=>a.agency_type_name==='City').sort((x,y)=>x.d-y.d)[0];
     const county=all.filter(a=>a.agency_type_name==='County').sort((x,y)=>x.d-y.d)[0];
     const ag=city&&city.d<=6?city:(county||city);
     if(!ag) throw new Error('No police agency found near this address.');
     const yr=new Date().getFullYear()-1;
-    const get=o=>getJSON(`${B}/summarized/agency/${ag.ori}/${o}?from=01-${yr-1}&to=12-${yr}&API_KEY=${encodeURIComponent(key)}`);
-    const [vc,pc]=await Promise.all([get('violent-crime'),get('property-crime')]);
+    const vc=await fbiSummary(ag.ori,'violent-crime',yr,key), pc=await fbiSummary(ag.ori,'property-crime',yr,key);
     const sumYear=(series,y)=>{if(!series)return null;let t=0,n=0;for(const k in series){if(k.endsWith('-'+y)&&series[k]!=null){t+=+series[k];n++;}}return n>=10?t*12/n:null};
     const pick=(j,suffix)=>{const r=j.offenses&&j.offenses.rates||{};const k=Object.keys(r).find(k=>k.endsWith(' Offenses')&&suffix(k));return k?r[k]:null};
     const stName=Object.keys(STATES).find(n=>STATES[n]===state.geo.state);
@@ -1784,7 +1817,7 @@ function renderAll(){
   const c=state.crime, cn=el('cCrime');
   if(!c) cn.innerHTML='<p class="empty">Pull data for an address to grade its area.</p>';
   else if(c.loading) cn.innerHTML=loading;
-  else if(c.error) cn.innerHTML=err(c.error);
+  else if(c.error) cn.innerHTML=err(c.error)+(state.geo&&state.geo.state?`<div class="use-row">${useBtn('Try again','crimeRetry')}</div>`:'');
   else{
     const g=crimeGrade(c);
     const trend=(o)=>o.ag!=null&&o.agPrev?((o.ag/o.agPrev-1)*100):null;
@@ -1882,6 +1915,7 @@ function compTable(cs,label){
 }
 document.addEventListener('click',e=>{
   const u=e.target.dataset&&e.target.dataset.use; if(!u) return;
+  if(u==='crimeRetry'){pullCrime(); return;}
   const r=state.rent, v=state.value;
   const go=h=>{location.hash=h;};
   if(u==='rent'&&r&&r.rent){window.__applyRental&&window.__applyRental({rent:Math.round(r.rent)});go('rental');}

@@ -225,6 +225,12 @@ header.top{margin-bottom:0}
 .tips li{padding-left:2px}
 .progs td:nth-child(5){text-align:center}
 .progs tr.cur td{background:var(--accent-soft)}
+
+/* After-tax + flip */
+.kpis.inner{margin:4px 0 14px}
+h3.mini{font-family:var(--f-display);font-stretch:85%;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 6px}
+.tax-two{gap:24px}
+.tax-total{font-size:15px;margin:0 0 8px;max-width:48ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -233,7 +239,7 @@ header.top{margin-bottom:0}
   <header class="top">
     <div class="brand">
       <h1>Rental Deal Desk</h1>
-      <p>Underwrite a rental, an Airbnb, or a ground-up build the way an operator would: the pro forma, the ratios lenders check, every exit, live comps, whether you qualify, and the most you should pay.</p>
+      <p>Underwrite a rental, an Airbnb, a flip, or a ground-up build the way an operator would: the pro forma, the ratios lenders check, every exit, live comps, whether you qualify, and the most you should pay.</p>
     </div>
     <div class="presets">
       <span class="lbl">Load example</span>
@@ -244,6 +250,8 @@ header.top{margin-bottom:0}
       <button class="btn" type="button" data-bpreset="quad" data-view="build" hidden>Fourplex</button>
       <button class="btn" type="button" data-tpreset="cabin" data-view="str" hidden>Mountain cabin</button>
       <button class="btn" type="button" data-tpreset="condo" data-view="str" hidden>City condo</button>
+      <button class="btn" type="button" data-fpreset="cosmetic" data-view="flip" hidden>Cosmetic flip</button>
+      <button class="btn" type="button" data-fpreset="heavy" data-view="flip" hidden>Heavy rehab</button>
       <button class="btn" type="button" data-dpreset="rental" data-view="dti" hidden>Use my Buy a rental deal</button>
       <button class="btn" type="button" data-dpreset="example" data-view="dti" hidden>Example borrower</button>
       <span class="lbl" data-view="comps" hidden>Live data from RentCast, AirROI and the FBI</span>
@@ -253,6 +261,7 @@ header.top{margin-bottom:0}
   <nav class="tabs" aria-label="Calculator">
     <a href="#rental" aria-current="page">Buy a rental</a>
     <a href="#str">Airbnb / short-term</a>
+    <a href="#flip">Fix & flip</a>
     <a href="#build">Ground-up build</a>
     <a href="#comps">Live comps & crime</a>
     <a href="#dti">DTI / qualify</a>
@@ -314,6 +323,18 @@ header.top{margin-bottom:0}
         <h2>Hold-period projection</h2>
         <p class="sub" id="projSub"></p>
         <div class="scroll"><table class="proj" id="proj"></table></div>
+      </section>
+
+      <section class="panel" id="taxPanel">
+        <h2>After-tax returns</h2>
+        <p class="sub" id="taxSub"></p>
+        <div class="kpis inner" id="taxKpis"></div>
+        <div class="scroll"><table class="proj" id="taxTable"></table></div>
+        <div class="two tax-two">
+          <div><h3 class="mini">At sale</h3><table class="pf" id="taxSale"></table></div>
+          <div><h3 class="mini">Bottom line</h3><p class="tax-total" id="taxTotal"></p>
+          <p class="axis-note">Depreciation lowers your taxes each year, and the IRS takes some of it back at sale (recapture, up to 25% for the building and your ordinary rate for cost segregation property). Tax settings are in the Taxes section on the left. Estimates only; confirm with a CPA.</p></div>
+        </div>
       </section>
 
       <section class="panel">
@@ -467,6 +488,50 @@ header.top{margin-bottom:0}
     </main>
   </div>
 
+  <div class="grid" id="view-flip" hidden>
+    <aside class="ledger" aria-label="Fix and flip inputs">
+      <p class="example-note" id="fExampleNote">These are example numbers. Replace them with your deal; results update as you type.</p>
+      <form id="fform" autocomplete="off"></form>
+    </aside>
+    <main class="results">
+      <section class="verdict" id="fVerdict" data-v="warn" aria-live="polite">
+        <div class="stamp" id="fStamp">—</div>
+        <div class="why" id="fWhy"></div>
+        <div class="offer" id="fOffer"></div>
+      </section>
+      <section class="kpis" id="fKpis"></section>
+      <div class="two">
+        <section class="panel">
+          <h2>Flipper checklist</h2>
+          <p class="sub">The rules that keep a flip from turning into an expensive lesson.</p>
+          <ul class="checks" id="fChecks"></ul>
+        </section>
+        <section class="panel">
+          <h2>Profit and loss</h2>
+          <p class="sub">From purchase to closing on the sale.</p>
+          <table class="pf" id="fPf"></table>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>What if the rehab runs over?</h2>
+        <p class="sub">Profit if the rehab goes over budget or the sale price comes in off. Your current case is outlined.</p>
+        <div class="scroll"><table class="sens" id="fSens"></table></div>
+        <p class="axis-note">Columns: sale price. Rows: rehab cost, before contingency.</p>
+      </section>
+      <section class="panel">
+        <h2>What if it sits on the market?</h2>
+        <p class="sub">Each extra month adds interest, taxes, insurance and utilities.</p>
+        <div class="scroll"><table class="ctable" id="fDelay"></table></div>
+      </section>
+      <section class="panel">
+        <h2>Month by month</h2>
+        <p class="sub">The lender funds rehab draws; you pay the rest of the work, interest and holding costs as you go.</p>
+        <div class="scroll"><table class="proj" id="fMonths"></table></div>
+      </section>
+      <p class="foot">Assumptions: rehab is spent evenly over the rehab months and the contingency is spent; hard money is interest-only on drawn funds, paid monthly; profit tax is one flat rate on the gain. This is an underwriting aid, not financial or tax advice.</p>
+    </main>
+  </div>
+
   <div class="grid" id="view-build" hidden>
     <aside class="ledger" aria-label="Build inputs">
       <p class="example-note" id="bExampleNote">These are example numbers. Replace them with your project; results update as you type.</p>
@@ -534,6 +599,8 @@ const PRESETS = {
        appr:3,rentGrowth:3,expGrowth:2.5,hold:7,sellPct:7,brrrr:true,refiMonth:6,refiLtv:75,refiRate:7.25,refiCostPct:2.5,targetCoc:10}
 };
 
+const TAXD={taxBracket:24,stateTax:5,landPct:20,costSeg:false,csPct:25,bonusPct:100,capGains:15,lossUse:'carry'};
+Object.values(PRESETS).forEach(p=>Object.keys(TAXD).forEach(k=>{if(!(k in p)) p[k]=TAXD[k];}));
 const GROUPS = [
   {t:'Property', f:[
     {k:'propType', type:'seg', opts:[['sfr','Single-family'],['multi','Multifamily']]},
@@ -579,6 +646,16 @@ const GROUPS = [
     {k:'refiRate', l:'New rate (30-yr)', suf:'%', show:s=>s.brrrr},
     {k:'refiCostPct', l:'Refi costs', suf:'% of loan', show:s=>s.brrrr},
     {hint:'Pulls cash out against the appreciated ARV, pays off the first loan, and resets to a 30-year mortgage.', show:s=>s.brrrr},
+  ]},
+  {t:'Taxes', toggle:{k:'costSeg', l:'Cost segregation'}, f:[
+    {k:'taxBracket', l:'Federal bracket', suf:'%'},
+    {k:'stateTax', l:'State income tax', suf:'%'},
+    {k:'landPct', l:'Land share of value', suf:'%'},
+    {k:'capGains', l:'Capital gains rate', suf:'%'},
+    {k:'csPct', l:'Reclassified by study', suf:'% of building', show:s=>s.costSeg},
+    {k:'bonusPct', l:'Bonus depreciation', suf:'%', show:s=>s.costSeg},
+    {k:'lossUse', type:'seg', opts:[['carry','Losses carry forward'],['offset','Losses offset my income']]},
+    {hint:'Paper losses only offset your job income if you qualify as a real estate professional, materially run a short-term rental, or earn under about $100k (up to $25k a year). Otherwise they carry forward until you sell. Estimates for planning, not tax advice.'},
   ]},
   {t:'Your target', f:[
     {k:'targetCoc', l:'Target cash-on-cash', suf:'%', wide:true},
@@ -820,6 +897,7 @@ function render(){
     a.years.map(r=>`<tr class="${r.refiCash?'refi':''}"><td>${r.year}${r.refiCash?' · refi':''}</td><td>${$(r.egi)}</td><td>${$(r.noi)}</td><td>${$(r.ds)}</td><td class="${sgn(r.cf)}">${$(r.cf)}</td><td>${a.cashIn>0?pct(r.cf/a.cashIn):'∞'}</td><td>${$(r.cum)}</td><td>${$(r.value)}</td><td>${$(r.bal)}</td><td>${$(r.equity)}</td></tr>`).join('')+'</tbody>';
 
   window.__lastAnalysis={a,verdict:word};
+  window.__onRentalRender&&window.__onRentalRender(s,a);
 }
 
 function renderChart(a){
@@ -1228,7 +1306,7 @@ function render(){
 
 /* ---------- views ---------- */
 function route(){
-  const VIEWS=['rental','str','build','comps','dti'], h=location.hash.slice(1), view=VIEWS.includes(h)?h:'rental';
+  const VIEWS=['rental','str','flip','build','comps','dti'], h=location.hash.slice(1), view=VIEWS.includes(h)?h:'rental';
   VIEWS.forEach(v=>{document.getElementById('view-'+v).hidden=v!==view;});
   document.querySelectorAll('.tabs a').forEach(t=>t.setAttribute('aria-current',t.getAttribute('href')==='#'+view?'page':'false'));
   document.querySelectorAll('[data-view]').forEach(b=>b.hidden=b.dataset.view!==view);
@@ -2095,6 +2173,309 @@ function render(){
 
 buildForm(); fillForm(); render(); note.hidden=!isEx;
 window.__analyzeDTI=analyzeDTI; window.__DP=DP;
+})();
+</script>
+<script>
+(function(){
+const FP = {
+  cosmetic:{price:195000,closingPct:2,rehab:45000,contPct:10,arv:340000,
+    hardMoney:true,loanPurchasePct:90,loanRehabPct:100,rate:11,points:2,lenderFees:1500,
+    rehabMonths:4,sellMonths:2,taxes:3000,insurance:1800,utilities:250,hoa:0,
+    sellPct:6,concessionPct:1,profitTax:30,targetMargin:15},
+  heavy:{price:140000,closingPct:2,rehab:95000,contPct:15,arv:325000,
+    hardMoney:true,loanPurchasePct:90,loanRehabPct:100,rate:11.5,points:2.5,lenderFees:2000,
+    rehabMonths:6,sellMonths:2,taxes:2400,insurance:2400,utilities:300,hoa:0,
+    sellPct:6,concessionPct:1.5,profitTax:30,targetMargin:15}
+};
+const FG = [
+  {t:'Purchase & rehab', f:[
+    {k:'price',l:'Purchase price',pre:'$'},
+    {k:'closingPct',l:'Buying costs',suf:'%'},
+    {k:'rehab',l:'Rehab budget',pre:'$'},
+    {k:'contPct',l:'Contingency',suf:'% of rehab'},
+    {k:'arv',l:'After-repair value',pre:'$',wide:true},
+    {hint:'The contingency is treated as spent. Most flips use it.'},
+  ]},
+  {t:'Hard money loan', toggle:{k:'hardMoney',l:'Use a loan'}, f:[
+    {k:'loanPurchasePct',l:'Covers purchase',suf:'%',off:s=>!s.hardMoney},
+    {k:'loanRehabPct',l:'Covers rehab',suf:'%',off:s=>!s.hardMoney},
+    {k:'rate',l:'Interest rate',suf:'%',off:s=>!s.hardMoney},
+    {k:'points',l:'Points',suf:'% of loan',off:s=>!s.hardMoney},
+    {k:'lenderFees',l:'Lender fees',pre:'$',wide:true,off:s=>!s.hardMoney},
+    {hint:'Interest-only on the money drawn, paid monthly. Rehab money is released in draws as work is completed.'},
+  ]},
+  {t:'Timeline & holding', f:[
+    {k:'rehabMonths',l:'Rehab time',suf:'months'},
+    {k:'sellMonths',l:'Listing to closing',suf:'months'},
+    {k:'taxes',l:'Property taxes',pre:'$',suf:'/yr'},
+    {k:'insurance',l:'Vacant / builder’s risk',pre:'$',suf:'/yr'},
+    {k:'utilities',l:'Utilities',pre:'$',suf:'/mo'},
+    {k:'hoa',l:'HOA',pre:'$',suf:'/mo'},
+  ]},
+  {t:'Sale', f:[
+    {k:'sellPct',l:'Agent & closing costs',suf:'%'},
+    {k:'concessionPct',l:'Buyer concessions',suf:'%'},
+    {k:'profitTax',l:'Tax on profit',suf:'%'},
+    {k:'targetMargin',l:'Target profit',suf:'% of ARV'},
+    {hint:'Flip profit is taxed as ordinary income, and as self-employment income too if you flip regularly. 30–40% is a realistic all-in rate.'},
+  ]},
+];
+const KEY='deal-desk:flip:v1';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({},FP.cosmetic,store.get(KEY)||{});
+let isEx=!store.get(KEY);
+const form=document.getElementById('fform'), note=document.getElementById('fExampleNote');
+
+function buildForm(){
+  form.innerHTML=FG.map((g,gi)=>{
+    const tog=g.toggle?`<label class="switch" for="fl-${g.toggle.k}"><input type="checkbox" id="fl-${g.toggle.k}" data-k="${g.toggle.k}"><i></i>${g.toggle.l}</label>`:'';
+    return `<section class="group"><h3>${g.t}${tog}</h3><div class="fields">${g.f.map((f,fi)=>{
+      if(f.hint) return `<p class="hint">${f.hint}</p>`;
+      return `<label class="field${f.wide?' wide':''}" for="fl-${f.k}" data-g="${gi}" data-f="${fi}"><span class="lbl">${f.l}</span><span class="inp">${f.pre?`<span>${f.pre}</span>`:''}<input id="fl-${f.k}" type="number" step="any" inputmode="decimal" data-k="${f.k}">${f.suf?`<span>${f.suf}</span>`:''}</span></label>`;
+    }).join('')}</div></section>`;
+  }).join('');
+}
+function fillForm(){
+  form.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;
+    if(el.type==='checkbox') el.checked=!!S[k]; else if(document.activeElement!==el) el.value=S[k];});
+  sync();
+}
+function sync(){
+  form.querySelectorAll('[data-g]').forEach(el=>{const f=FG[+el.dataset.g].f[+el.dataset.f];
+    if(f.off){const off=f.off(S); el.classList.toggle('off',off); el.querySelector('input').disabled=off;}});
+}
+form.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k; if(!k) return;
+  if(el.type==='checkbox') S[k]=el.checked; else {const v=parseFloat(el.value); S[k]=isFinite(v)?v:0;}
+  if(isEx){isEx=false; note.hidden=true;}
+  store.set(KEY,S); sync(); render();
+});
+form.addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-fpreset]').forEach(b=>b.addEventListener('click',()=>{
+  S=Object.assign({},FP[b.dataset.fpreset]); isEx=true; note.hidden=false;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  fillForm(); render();
+}));
+
+/* ---------- math ---------- */
+function irrM(flows){
+  const npv=r=>{let a=0,d=1;for(let i=0;i<flows.length;i++){a+=flows[i]/d;d*=(1+r);}return a};
+  let lo=-0.5,hi=0.5,flo=npv(lo),fhi=npv(hi);
+  if(!isFinite(flo)||!isFinite(fhi)||flo*fhi>0) return null;
+  for(let i=0;i<200;i++){const mid=(lo+hi)/2,fm=npv(mid);if(flo*fm<=0){hi=mid;}else{lo=mid;flo=fm;}if(hi-lo<1e-10)break;}
+  return Math.pow(1+(lo+hi)/2,12)-1;
+}
+function analyzeFlip(s){
+  const R=Math.max(1,Math.round(s.rehabMonths)||1), X=Math.max(0,Math.round(s.sellMonths)||0), T=R+X;
+  const closing=s.price*s.closingPct/100, rehabTotal=s.rehab*(1+s.contPct/100);
+  const hm=!!s.hardMoney;
+  const loanP=hm?s.price*Math.min(100,s.loanPurchasePct)/100:0, loanR=hm?rehabTotal*Math.min(100,s.loanRehabPct)/100:0;
+  const pointsCost=hm?(loanP+loanR)*s.points/100:0, fees=hm?s.lenderFees:0;
+  const holdM=s.taxes/12+s.insurance/12+s.utilities+s.hoa;
+  const flows=[-(s.price-loanP+closing+pointsCost+fees)];
+  let bal=loanP, interestTot=0; const months=[];
+  for(let m=1;m<=T;m++){
+    const interest=bal*s.rate/1200; interestTot+=interest;
+    const spend=m<=R?rehabTotal/R:0, draw=m<=R?loanR/R:0;
+    bal+=draw;
+    flows.push(-(spend-draw)-interest-holdM);
+    months.push({m,spend,draw,cash:spend-draw+interest+holdM,interest,hold:holdM,bal});
+  }
+  const holdingTot=holdM*T;
+  const saleNet=s.arv*(1-(s.sellPct+s.concessionPct)/100);
+  flows[T]+=saleNet-bal;
+  const totalCost=s.price+closing+rehabTotal+pointsCost+fees+interestTot+holdingTot;
+  const profit=saleNet-totalCost;
+  // peak cash: most negative running total
+  let run=0, peak=0; flows.forEach((f,i)=>{if(i<T){run+=f; peak=Math.min(peak,run);}});
+  const cashIn=-peak;
+  const tax=Math.max(0,profit)*s.profitTax/100, afterTax=profit-tax;
+  const irr=irrM(flows);
+  const atFlows=flows.slice(); atFlows[T]-=tax;
+  return {R,X,T,closing,rehabTotal,loanP,loanR,pointsCost,fees,holdM,holdingTot,interestTot,saleNet,totalCost,profit,cashIn,tax,afterTax,
+    loanPayoff:bal,months,flows,irr,irrAT:irrM(atFlows),
+    roi:cashIn>0?profit/cashIn:Infinity, roiAT:cashIn>0?afterTax/cashIn:Infinity,
+    annual:cashIn>0?profit/cashIn*12/T:Infinity, annualAT:cashIn>0?afterTax/cashIn*12/T:Infinity,
+    margin:s.arv>0?profit/s.arv:0, breakeven:totalCost/Math.max(.01,1-(s.sellPct+s.concessionPct)/100),
+    rule70:s.arv*0.70-s.rehab};
+}
+function maxOffer(s){
+  const t=s.targetMargin/100, f=p=>analyzeFlip(Object.assign({},s,{price:p})).margin;
+  if(f(0)<t) return null;
+  let lo=0,hi=s.arv;
+  if(f(hi)>=t) return hi;
+  for(let i=0;i<50;i++){const mid=(lo+hi)/2; if(f(mid)>=t) lo=mid; else hi=mid;}
+  return Math.floor(lo/500)*500;
+}
+
+/* ---------- format ---------- */
+const $=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const $k=n=>{const a=Math.abs(n),sg=n<0?'−':'';return a>=1e6?sg+'$'+(a/1e6).toFixed(2)+'M':a>=1e3?sg+'$'+Math.round(a/1e3)+'k':sg+'$'+Math.round(a)};
+const pct=(n,d=1)=>n==null?'n/a':!isFinite(n)?'∞':(n<0?'−':'')+Math.abs(n*100).toFixed(d)+'%';
+const sgn=n=>n>=0?'pos':'neg';
+const grade=(v,p,w,hi=true)=>hi?(v>=p?'pass':v>=w?'warn':'fail'):(v<=p?'pass':v<=w?'warn':'fail');
+
+function render(){
+  const s=S, a=analyzeFlip(s);
+  const checks=[
+    {n:'70% rule',rule:'Pay no more than 70% of ARV minus rehab',val:`max ${$(a.rule70)}`,st:s.price<=a.rule70?'pass':s.price<=a.rule70*1.05?'warn':'fail'},
+    {n:'Profit',rule:'$30k+ strong, $20k minimum; less isn’t worth the risk',val:$(a.profit),st:grade(a.profit,30000,20000)},
+    {n:'Profit ÷ ARV',rule:'15%+ strong, 10% minimum',val:pct(a.margin),st:grade(a.margin,.15,.10)},
+    {n:'Annualized return',rule:'50%+ strong, 25% minimum on your cash',val:pct(a.annual),st:grade(a.annual,.50,.25)},
+    {n:'Contingency',rule:'10%+ for cosmetic work, 15%+ for heavy rehab',val:pct(s.contPct/100,0),st:grade(s.contPct,s.rehab>s.price*.35?15:10,5)},
+    {n:'Time to sale',rule:'6 months or less keeps carrying costs down',val:`${a.T} months`,st:grade(a.T,6,9,false)},
+  ];
+  const score=checks.reduce((t,c)=>t+(c.st==='pass'?2:c.st==='warn'?1:0),0)/(checks.length*2);
+  const fails=checks.filter(c=>c.st==='fail').map(c=>c.n.toLowerCase());
+  let v,word,why;
+  if(a.profit<=0){v='bad';word='Pass on it';why=`It loses <b>${$(-a.profit)}</b> even if everything goes to plan. The numbers need a lower price or a higher ARV.`;}
+  else if(score>=.75&&!fails.length){v='good';word='Flip it';why=`<b>${$(a.profit)}</b> profit (${$(a.afterTax)} after tax) in ${a.T} months on ${$(a.cashIn)} of your cash. Get contractor bids before you close.`;}
+  else if(score>=.5){v='warn';word='Thin margin';why=`<b>${$(a.profit)}</b> profit in ${a.T} months${fails.length?`, but it's weak on ${fails.join(', ')}`:''}. A rehab overrun or a slow sale could wipe it out.`;}
+  else {v='bad';word='Pass on it';why=`Only <b>${$(a.profit)}</b> of profit for the risk${fails.length?`, and it misses on ${fails.join(', ')}`:''}.`;}
+  const vEl=document.getElementById('fVerdict'); vEl.dataset.v=v;
+  document.getElementById('fStamp').textContent=word;
+  document.getElementById('fWhy').innerHTML=why;
+  const mo=maxOffer(s);
+  document.getElementById('fOffer').innerHTML=
+    `<span>Max offer for ${s.targetMargin}% profit: <strong>${mo==null?'not reachable':$(mo)}</strong></span>`+
+    `<span>70% rule: <strong>${$(a.rule70)}</strong></span>`+
+    `<span>Break-even sale price: <strong>${$(a.breakeven)}</strong></span>`;
+
+  const k=(l,val,sub,cls='')=>`<div class="kpi"><span class="k">${l}</span><span class="v ${cls}">${val}</span><span class="s">${sub}</span></div>`;
+  document.getElementById('fKpis').innerHTML=[
+    k('Profit',$(a.profit),`${pct(a.margin)} of ARV`,sgn(a.profit)),
+    k('After-tax profit',$(a.afterTax),`At ${s.profitTax}% tax`,sgn(a.afterTax)),
+    k('Cash needed',$(a.cashIn),'Peak cash you have in'),
+    k('Return on cash',pct(a.roi),`${pct(a.roiAT)} after tax`,sgn(a.roi)),
+    k('Annualized return',pct(a.annual),`${pct(a.annualAT)} after tax; return on cash × 12 ÷ ${a.T} mo`,sgn(a.annual)),
+    k('Total cost',$(a.totalCost),'Everything in, before the sale'),
+    k('Holding & interest',$(a.holdingTot+a.interestTot),`${$(a.holdM+(a.months[0]?a.months[0].interest:0))}/mo to start`),
+    k('Loan payoff',$(a.loanPayoff),s.hardMoney?`${s.rate}% hard money`:'All cash'),
+  ].join('');
+
+  document.getElementById('fChecks').innerHTML=checks.map(c=>`<li><span>${c.n}<span class="rule">${c.rule}</span></span><span class="val">${c.val}</span><span class="chip ${c.st}">${c.st}</span></li>`).join('');
+
+  const row=(l,v,cls='',n='')=>`<tr class="${cls}"><td>${l}</td><td>${n}</td><td class="${v<0?'neg':''}">${$(v)}</td></tr>`;
+  let pf=row('Sale price (ARV)',s.arv,'')+row('Agent, closing & concessions',-(s.arv-a.saleNet),'sub',pct((s.sellPct+s.concessionPct)/100,1))+row('Net sale proceeds',a.saleNet,'total');
+  pf+=row('Purchase price',-s.price,'sub')+row('Buying costs',-a.closing,'sub',pct(s.closingPct/100,1))+row('Rehab + contingency',-a.rehabTotal,'sub',`${$(s.rehab)} + ${s.contPct}%`);
+  if(a.pointsCost) pf+=row('Loan points',-a.pointsCost,'sub',`${s.points}%`);
+  if(a.fees) pf+=row('Lender fees',-a.fees,'sub');
+  if(a.interestTot) pf+=row('Interest',-a.interestTot,'sub',`${a.T} months`);
+  pf+=row('Taxes, insurance, utilities',-a.holdingTot,'sub',`${a.T} mo × ${$(a.holdM)}`);
+  pf+=row('Profit before tax',a.profit,'total')+row('Tax on profit',-a.tax,'sub',`${s.profitTax}%`);
+  pf+=`<tr class="grand"><td>Profit after tax</td><td></td><td class="${sgn(a.afterTax)}">${$(a.afterTax)}</td></tr>`;
+  document.getElementById('fPf').innerHTML=pf;
+
+  // sensitivity: rehab overrun x ARV
+  const arvSteps=[-.10,-.05,0,.05], over=[0,.10,.20,.30];
+  let sh=`<thead><tr><th></th>${arvSteps.map(p=>`<th>${$k(s.arv*(1+p))}<br>${p===0?'your ARV':(p>0?'+':'−')+Math.abs(p*100)+'%'}</th>`).join('')}</tr></thead><tbody>`;
+  over.forEach(o=>{
+    sh+=`<tr><th class="rowh">${$k(s.rehab*(1+o))}<br>${o===0?'your budget':'+'+o*100+'% over'}</th>`;
+    arvSteps.forEach(p=>{const pr=analyzeFlip(Object.assign({},s,{arv:s.arv*(1+p),rehab:s.rehab*(1+o)})).profit;
+      sh+=`<td class="${pr>=0?'p':'n'}${o===0&&p===0?' base':''}">${$k(pr)}</td>`;});
+    sh+='</tr>';
+  });
+  document.getElementById('fSens').innerHTML=sh+'</tbody>';
+
+  // delay table
+  const delays=[0,1,2,3,6];
+  document.getElementById('fDelay').innerHTML=`<thead><tr><th>If it takes</th>${delays.map(d=>`<th>${d===0?'Your plan':'+'+d+' mo'}</th>`).join('')}</tr></thead><tbody><tr><td>Profit</td>${delays.map(d=>{const pr=analyzeFlip(Object.assign({},s,{sellMonths:s.sellMonths+d})).profit;return `<td class="${sgn(pr)}">${$(pr)}</td>`}).join('')}</tr><tr><td>Annualized</td>${delays.map(d=>`<td>${pct(analyzeFlip(Object.assign({},s,{sellMonths:s.sellMonths+d})).annual)}</td>`).join('')}</tr></tbody>`;
+
+  document.getElementById('fMonths').innerHTML=`<thead><tr><th>Month</th><th>Rehab spend</th><th>Lender draw</th><th>Interest</th><th>Holding</th><th>Your cash out</th><th>Loan balance</th></tr></thead><tbody>`+
+    `<tr><td>Close</td><td>—</td><td>${$(a.loanP)}</td><td>—</td><td>—</td><td>${$(-a.flows[0])}</td><td>${$(a.loanP)}</td></tr>`+
+    a.months.map(m=>`<tr class="${m.m>a.R?'exitm':''}"><td>${m.m}${m.m>a.R?' · listed':''}</td><td>${$(m.spend)}</td><td>${$(m.draw)}</td><td>${$(m.interest)}</td><td>${$(m.hold)}</td><td>${$(m.cash)}</td><td>${$(m.bal)}</td></tr>`).join('')+
+    `<tr class="refi"><td>Sale</td><td></td><td></td><td></td><td></td><td>${$(a.saleNet-a.loanPayoff)} back</td><td>$0</td></tr></tbody>`;
+}
+
+buildForm(); fillForm(); render(); note.hidden=!isEx;
+window.__analyzeFlip=analyzeFlip; window.__FP=FP;
+})();
+</script>
+<script>
+(function(){
+function irrM(flows){
+  const npv=r=>{let a=0,d=1;for(let i=0;i<flows.length;i++){a+=flows[i]/d;d*=(1+r);}return a};
+  let lo=-0.5,hi=0.5,flo=npv(lo),fhi=npv(hi);
+  if(!isFinite(flo)||!isFinite(fhi)||flo*fhi>0) return null;
+  for(let i=0;i<200;i++){const mid=(lo+hi)/2,fm=npv(mid);if(flo*fm<=0){hi=mid;}else{lo=mid;flo=fm;}if(hi-lo<1e-10)break;}
+  return Math.pow(1+(lo+hi)/2,12)-1;
+}
+function taxOverlay(s,a){
+  const ord=(s.taxBracket+s.stateTax)/100, cg=(s.capGains+s.stateTax)/100, rec=(Math.min(25,s.taxBracket)+s.stateTax)/100;
+  const basis=a.price+a.closing+s.rehab;
+  const bldg=basis*(1-Math.min(100,Math.max(0,s.landPct))/100);
+  const cs=s.costSeg?bldg*Math.min(100,s.csPct)/100:0, sl=bldg-cs;
+  const slYr=sl/27.5, csBonus=cs*Math.min(100,s.bonusPct)/100, csRest=cs-csBonus;
+  const term=Math.max(1,s.term), ptsYr=s.allCash?0:a.pointsCost/term;
+  let accSL=0, accCS=0, suspended=0, ptsUsed=0;
+  const rows=a.years.map((y,i)=>{
+    const dSL=Math.min(slYr,sl-accSL), dCS=Math.min((i===0?csBonus:0)+(i<7?csRest/7:0),cs-accCS);
+    accSL+=dSL; accCS+=dCS;
+    const pts=Math.min(ptsYr,a.pointsCost-ptsUsed); ptsUsed+=pts;
+    const dep=dSL+dCS, taxable=y.noi-y.interest-dep-pts;
+    let tax=0, released=0;
+    if(s.lossUse==='offset') tax=taxable*ord;
+    else if(taxable<0){suspended+=-taxable;}
+    else {released=Math.min(suspended,taxable); suspended-=released; tax=(taxable-released)*ord;}
+    return {year:y.year,noi:y.noi,interest:y.interest,dep,taxable,tax,cf:y.cf,atcf:y.cf-tax,suspended,released};
+  });
+  // sale at the end of the hold
+  const last=a.years[a.years.length-1];
+  const saleAfterCosts=last.value*(1-s.sellPct/100);
+  const adjBasis=basis-accSL-accCS;
+  const gain=saleAfterCosts-adjBasis;
+  const ptsLeft=a.pointsCost-ptsUsed;
+  let recapCS=0, recapSL=0, capGain=0, saleTax;
+  if(gain>0){recapCS=Math.min(gain,accCS); recapSL=Math.min(gain-recapCS,accSL); capGain=gain-recapCS-recapSL;
+    saleTax=recapCS*ord+recapSL*rec+capGain*cg;}
+  else saleTax=gain*ord;
+  const releasedAtSale=suspended, saleOffsets=(suspended+ptsLeft)*ord;
+  saleTax-=saleOffsets;
+  const flowsAT=a.flows.slice();
+  rows.forEach((r,i)=>{flowsAT[(i+1)*12]-=r.tax;});
+  flowsAT[flowsAT.length-1]-=saleTax;
+  const totalTax=rows.reduce((t,r)=>t+r.tax,0)+saleTax;
+  return {basis,bldg,land:basis-bldg,cs,rows,saleAfterCosts,adjBasis,gain,recapCS,recapSL,capGain,
+    recapTax:recapCS*ord+recapSL*rec,cgTax:capGain*cg,releasedAtSale,saleOffsets,saleTax,
+    saleCashAT:a.saleNet-saleTax,irrAT:irrM(flowsAT),profitAT:a.totalProfit-totalTax,totalTax,
+    accDep:accSL+accCS,ord,cg,rec};
+}
+
+const $=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const pct=(n,d=1)=>n==null?'n/a':!isFinite(n)?'∞':(n<0?'−':'')+Math.abs(n*100).toFixed(d)+'%';
+const sgn=n=>n>=0?'pos':'neg';
+const el=id=>document.getElementById(id);
+const taxWord=t=>t<0?`saves ${$(-t)}`:`owes ${$(t)}`;
+
+function renderTax(s,a){
+  if(!el('taxPanel')) return;
+  const t=taxOverlay(s,a), y1=t.rows[0];
+  el('taxSub').textContent=`Building basis ${$(t.bldg)} (land ${$(t.land)} doesn’t depreciate)${s.costSeg?`, with ${s.csPct}% reclassified by a cost segregation study and ${s.bonusPct}% bonus depreciation`:', depreciated over 27.5 years'}. Ordinary rate ${pct(t.ord,0)}, capital gains ${pct(t.cg,0)}, including state.`;
+  const k=(l,val,sub,cls='')=>`<div class="kpi"><span class="k">${l}</span><span class="v ${cls}">${val}</span><span class="s">${sub}</span></div>`;
+  el('taxKpis').innerHTML=[
+    k('Year-one depreciation',$(y1.dep),s.costSeg?'Includes bonus depreciation':`${$(t.bldg/27.5)}/yr straight-line`),
+    k('Year-one taxes',y1.tax<0?'+'+$(-y1.tax):$(-y1.tax),y1.tax<0?'Saved against your other income':s.lossUse==='carry'&&y1.taxable<0?`${$(-y1.taxable)} loss carried forward`:'Owed on rental income',y1.tax<=0?'pos':'neg'),
+    k('After-tax cash flow',$(y1.atcf/12)+'/mo',`vs ${$(y1.cf/12)}/mo before tax`,sgn(y1.atcf)),
+    k('After-tax IRR',pct(t.irrAT),`vs ${pct(a.irr)} before tax`,t.irrAT==null?'':sgn(t.irrAT)),
+  ].join('');
+  const showSusp=s.lossUse==='carry';
+  el('taxTable').innerHTML=`<thead><tr><th>Year</th><th>NOI</th><th>Interest</th><th>Depreciation</th><th>Taxable income</th><th>Tax</th><th>Cash flow</th><th>After-tax</th>${showSusp?'<th>Carried losses</th>':''}</tr></thead><tbody>`+
+    t.rows.map(r=>`<tr><td>${r.year}</td><td>${$(r.noi)}</td><td>${$(r.interest)}</td><td>${$(r.dep)}</td><td class="${sgn(r.taxable)}">${$(r.taxable)}</td><td class="${r.tax<=0?'pos':'neg'}">${r.tax<0?'+'+$(-r.tax):r.tax>0?'−'+$(r.tax).replace('−',''):'$0'}</td><td>${$(r.cf)}</td><td class="${sgn(r.atcf)}">${$(r.atcf)}</td>${showSusp?`<td>${$(r.suspended)}</td>`:''}</tr>`).join('')+'</tbody>';
+  const row=(l,v,cls='',n='')=>`<tr class="${cls}"><td>${l}</td><td>${n}</td><td class="${v<0?'neg':''}">${$(v)}</td></tr>`;
+  let st=row('Sale price after selling costs',t.saleAfterCosts,'')+row('Adjusted basis',-t.adjBasis,'sub',`basis − ${$(t.accDep)} depreciation`)+row('Taxable gain',t.gain,'total');
+  if(t.recapCS) st+=row('Recapture: cost segregation property',-t.recapCS*t.ord,'sub',`${$(t.recapCS)} at ${pct(t.ord,0)}`);
+  if(t.recapSL) st+=row('Recapture: building depreciation',-t.recapSL*t.rec,'sub',`${$(t.recapSL)} at ${pct(t.rec,0)}`);
+  if(t.capGain) st+=row('Capital gains tax',-t.cgTax,'sub',`${$(t.capGain)} at ${pct(t.cg,0)}`);
+  if(t.saleOffsets) st+=row('Carried losses & loan points released',t.saleOffsets,'sub','deducted at sale');
+  st+=row('Total tax at sale',-t.saleTax,'total');
+  st+=row('Cash from sale before tax',a.saleNet,'sub','after paying off the loan');
+  st+=`<tr class="grand"><td>Cash from sale after tax</td><td></td><td class="${sgn(t.saleCashAT)}">${$(t.saleCashAT)}</td></tr>`;
+  el('taxSale').innerHTML=st;
+  el('taxTotal').innerHTML=`Over ${a.hold} years: <b>${$(a.totalProfit)}</b> profit before tax, <b>${$(t.profitAT)}</b> after tax. A 1031 exchange into another rental would defer the ${$(Math.max(0,t.saleTax))} due at sale.`;
+}
+window.__taxOverlay=taxOverlay;
+window.__onRentalRender=renderTax;
+if(window.__getRental&&window.__analyze){const s=window.__getRental(); renderTax(s,window.__analyze(s));}
 })();
 </script>
 </body>

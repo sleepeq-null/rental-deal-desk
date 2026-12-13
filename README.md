@@ -1,6 +1,6 @@
 # Rental Deal Desk
 
-A single-page underwriting tool for single-family and multifamily real estate, with three deal calculators (**Buy a rental**, **Airbnb / short-term** and **Ground-up build**), a **Live comps & crime** lookup, and a **DTI / qualify** check. Enter a deal and get an operator's read on it instantly.
+A single-page underwriting tool for single-family and multifamily real estate, with four deal calculators (**Buy a rental**, **Airbnb / short-term**, **Fix & flip** and **Ground-up build**), a **Live comps & crime** lookup, and a **DTI / qualify** check. Enter a deal and get an operator's read on it instantly.
 
 **Live tool:** https://sleepeq-null.github.io/rental-deal-desk/
 
@@ -16,6 +16,7 @@ A single-page underwriting tool for single-family and multifamily real estate, w
 - **Sensitivity grid**: monthly cash flow across ±10% price and rent
 - **Hold-period projection**: year-by-year rent, NOI, debt service, cash flow, value, loan balance, equity
 - **Saved deals**: compare properties side by side (stored in your browser)
+- **After-tax returns**: depreciation (27.5 years, land excluded), optional cost segregation with bonus depreciation, losses carried forward or offset against your income, depreciation recapture and capital gains tax at sale, after-tax cash flow and after-tax IRR
 
 ## Airbnb / short-term
 
@@ -55,6 +56,17 @@ Open it at https://sleepeq-null.github.io/rental-deal-desk/#dti
 - Conventional, FHA, VA and DSCR loans side by side, with the max price you qualify for under each
 - Specific ways to qualify: which debt to pay off, how much more income or rent it takes, and when a DSCR loan gets around DTI
 - One click pulls the price, loan terms, taxes, insurance and rent from the Buy a rental tab
+
+## Fix & flip
+
+Open it at https://sleepeq-null.github.io/rental-deal-desk/#flip
+
+- Hard money loan covering part of the purchase and rehab, with points, fees and interest on drawn funds
+- Rehab contingency, holding costs, agent and closing costs, buyer concessions and tax on profit
+- Profit, after-tax profit, peak cash needed, return on cash and annualized return
+- The 70% rule, max offer for your target profit, and break-even sale price
+- What-ifs: profit when the rehab runs 10–30% over or the sale price comes in off, and when the house sits for extra months
+- Month-by-month draws, interest and cash out of pocket
 
 ## Ground-up build
 
